@@ -53,7 +53,7 @@
 
         <div th:each="book : ${books}">
             <input type="radio" class="book-option" name="bookTitle" th:value="${book.getTitle()}"
-                   th:text="'Title: ' + ${book.getTitle()} + ', Genre: ' + ${book.getAverageRating()} + ', Rating: ' + ${book.getAverageRating()}" />
+                   th:text="'Title: ' + ${book.getTitle()} + ', Genre: ' + ${book.getGenre()} + ', Rating: ' + ${book.getAverageRating()}" />
         </div>
 
         <h2>Enter your information:</h2>
@@ -67,6 +67,20 @@
         <br/>
         <input type="submit" value="Reserve Book">
     </form>
+    <div>
+        <table>
+            <tr>
+                <th colspan="2">Reservations</th>
+            </tr>
+            <tr th:each="reservations : ${reservations}">
+                <td><b th:text="${reservations.getReaderName()}"></b></td>
+                <td th:text="${reservations.getBookTitle()}"></td>
+            </tr>
+
+        </table>
+
+    </div>
+
 </main>
 </body>
 </html>

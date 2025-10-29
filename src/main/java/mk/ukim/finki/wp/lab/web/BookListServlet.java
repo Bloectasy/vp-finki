@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mk.ukim.finki.wp.lab.model.Book;
+import mk.ukim.finki.wp.lab.service.BookReservationService;
 import mk.ukim.finki.wp.lab.service.BookService;
 import org.thymeleaf.context.WebContext;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -19,10 +20,12 @@ import java.util.List;
 public class BookListServlet extends HttpServlet {
     private final SpringTemplateEngine templateEngine;
     private final BookService bookService;
+    private final BookReservationService bookReservationService;
 
-    public BookListServlet(SpringTemplateEngine templateEngine, BookService bookService) {
+    public BookListServlet(SpringTemplateEngine templateEngine, BookService bookService, BookReservationService bookReservationService) {
         this.templateEngine = templateEngine;
         this.bookService = bookService;
+        this.bookReservationService = bookReservationService;
     }
 
     @Override
@@ -51,6 +54,7 @@ public class BookListServlet extends HttpServlet {
 
         WebContext context = new WebContext(webExchange);
         context.setVariable("books", books);
+        context.setVariable("reservations", bookReservationService.getAll());
         templateEngine.process("listBooks.html", context, response.getWriter());
     }
 

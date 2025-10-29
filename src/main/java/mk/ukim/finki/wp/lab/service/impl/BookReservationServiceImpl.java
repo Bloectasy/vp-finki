@@ -5,6 +5,8 @@ import mk.ukim.finki.wp.lab.repository.BookReservationRepository;
 import mk.ukim.finki.wp.lab.service.BookReservationService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class BookReservationServiceImpl implements BookReservationService {
     private final BookReservationRepository bookReservationRepository;
@@ -14,8 +16,15 @@ public class BookReservationServiceImpl implements BookReservationService {
     }
 
     @Override
+    public List<BookReservation> getAll() {
+        return bookReservationRepository.getAll();
+    }
+
+    @Override
     public BookReservation placeReservation(String bookTitle, String readerName, String readerAddress, int numberOfCopies) {
         BookReservation bookReservation = new BookReservation(bookTitle, readerName, readerAddress, numberOfCopies);
         return bookReservationRepository.save(bookReservation);
     }
+
+
 }
