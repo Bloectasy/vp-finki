@@ -1,8 +1,11 @@
 package mk.ukim.finki.wp.lab.bootstrap;
 
 import jakarta.annotation.PostConstruct;
+import mk.ukim.finki.wp.lab.model.Author;
 import mk.ukim.finki.wp.lab.model.Book;
 import mk.ukim.finki.wp.lab.model.BookReservation;
+import mk.ukim.finki.wp.lab.repository.AuthorRepositoryJpa;
+import mk.ukim.finki.wp.lab.repository.BookRepositoryJpa;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -13,17 +16,31 @@ public class DataHolder {
     public static List<Book> books = new ArrayList<>();
     public static List<BookReservation> reservations = new ArrayList<>();
 
+    private final BookRepositoryJpa bookRepository;
+    private final AuthorRepositoryJpa authorRepository;
+
+    public DataHolder(AuthorRepositoryJpa authorRepository, BookRepositoryJpa bookRepository) {
+        this.bookRepository = bookRepository;
+        this.authorRepository = authorRepository;
+    }
+
     @PostConstruct
     public void init() {
-        books.add(new Book("The Silent Patient", "Thriller", 4.1));
-        books.add(new Book("Educated", "Memoir", 4.5));
-        books.add(new Book("Project Hail Mary", "Science Fiction", 4.6));
-        books.add(new Book("Circe", "Fantasy", 4.3));
-        books.add(new Book("Atomic Habits", "Self-help", 4.8));
-        books.add(new Book("The Midnight Library", "Fiction", 4.2));
-        books.add(new Book("Where the Crawdads Sing", "Mystery", 4.4));
-        books.add(new Book("Sapiens", "History", 4.7));
-        books.add(new Book("Normal People", "Romance", 4.0));
-        books.add(new Book("Becoming", "Autobiography", 4.9));
+        List<Author> authors = authorRepository.findAll();
+        if(bookRepository.findAll().isEmpty()) {
+            books = new ArrayList<>();
+            books.add(new Book("Harry Potter", "Fantasy", 5.0));
+            books.add(new Book("Lord of the Rings", "Fantasy", 3.2));
+            books.add(new Book("1984", "Dystopian", 4.5));
+            books.add(new Book("Project Hail Mary", "Science Fiction", 4.8));
+            books.add(new Book("The Hitchhiker's Guide To The Galaxy", "Sci-Fi", 4.2));
+            books.add(new Book("Brave New World", "Dystopian", 3.7));
+            books.add(new Book("Frankenstein", "Gothic Novel", 4.6));
+            books.add(new Book("Dune", "Science Fiction", 4.3));
+            books.add(new Book("The Hunger Games", "Dystopian", 4.9));
+            books.add(new Book("2001: A Space Odyssey", "Science Fiction", 4.5));
+
+            bookRepository.saveAll(books);
+        }
     }
 }

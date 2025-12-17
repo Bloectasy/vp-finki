@@ -23,7 +23,7 @@
 </header>
 <main>
     <h2 th:text="${bookId != null ? 'Edit' : 'Add'} + ' book:'"></h2>
-    <form th:action="'/books' + ${bookId != null ? '/edit/' + bookId : '/add'}" method="POST">
+    <form th:action="'/books' + ${bookId != null ? '/books/edit/' + bookId : '/books/add'}" method="POST">
         <input type="hidden" name="bookId" th:value="${bookId}">
 
         <label>Name:</label>

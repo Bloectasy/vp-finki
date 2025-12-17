@@ -30,21 +30,19 @@
 <header>
     <h1>Welcome to our Book Reservation App</h1>
 </header>
-<main>
+<div xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <h2>Recently viewed:</h2>
     <ul>
         <li th:each="lastViewedBook : ${lastViewedBooks}" th:text="${lastViewedBook}"></li>
     </ul>
     <form action="/books" method="GET">
-        <h2>Filter books:</h2>
-
-        <label>Name:</label>
-        <input type="text" name="filterName" required/>
-        <br />
-
-        <label>Minimum rating:</label>
-        <input type="number" name="filterRating" step=".01" min="0" value="0" required />
-        <br />
+        <h2>Filter books by author:</h2>
+        <select name="filterAuthorId" required>
+            <option value="-1" th:selected="${filteredId == -1}">None</option>
+            <option th:each="author : ${authors}" th:value="${author.getId()}"
+                    th:text="${author.getName()} + ' ' + ${author.getSurname()}"
+                    th:selected="${filteredId == author.getId()}"></option>
+        </select>
 
         <button type="submit">Filter</button>
     </form>
@@ -54,19 +52,19 @@
         <div th:each="book : ${books}">
             <div class="book-entry">
                 <input type="radio" class="book-option" name="bookTitle" th:value="${book.getTitle()}"
-                       th:text="'Title: ' + ${book.getTitle()} + ', Genre: ' + ${book.getGenre()} + ', Rating: ' + ${book.getAverageRating()} + ', Author: ' + ${book.getAuthor().getName()} + ' ' + ${book.getAuthor().getSurname()}" />
+                       th:text="'Title: ' + ${book.getTitle()} + ', Genre: ' + ${book.getGenre()} + ', Rating: ' + ${book.getAverageRating()} + ', Author: ' + ${book.getAuthor().name} + ' ' + ${book.getAuthor().name}" />
 
-                <button type="submit" name="edit" th:formaction="@{'/books/book-form/' + ${book.getId()}}" formmethod="get" formnovalidate>
+                <button type="submit" name="edit" th:formaction="@{'/books/book-form/' + ${book.getId()}}" formmethod="get" formnovalidate sec:authorize="hasRole('ADMIN')">
                     Edit
                 </button>
 
-                <button type="submit" name="delete" th:formaction="@{'/books/delete/' + ${book.getId()}}" formmethod="post" formnovalidate>
+                <button type="submit" name="delete" th:formaction="@{'/books/delete/' + ${book.getId()}}" formmethod="post" formnovalidate sec:authorize="hasRole('ADMIN')">
                     Delete
                 </button>
             </div>
         </div>
 
-        <button type="submit" name="addBook" formaction="/books/book-form" formmethod="get" formnovalidate>
+        <button type="submit" name="addBook" formaction="/books/book-form" formmethod="get" formnovalidate sec:authorize="hasRole('ADMIN')">
             Add Book
         </button>
 
@@ -81,6 +79,6 @@
         <br/>
         <input type="submit" value="Reserve Book">
     </form>
-</main>
+</div>
 </body>
 </html>

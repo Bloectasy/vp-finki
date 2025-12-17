@@ -7,9 +7,10 @@ import java.util.List;
 public interface BookRepository {
     List<Book> findAll();
     List<Book> searchBooks(String text, Double rating);
+    List<Book> findAllByAuthor_Id(Long authorId);
 
     Book findBook(Long id);
-    Book add(String title, String genre, Double averageRating, Author author);
+    Book add(String title, String genre, Double averageRating);
     Book update(Long id, String title, String genre, Double averageRating, Author author);
     void delete(Long id);
 }

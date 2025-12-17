@@ -7,8 +7,6 @@ import mk.ukim.finki.wp.lab.service.BookService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 
@@ -16,16 +14,17 @@ import java.util.List;
 @RequestMapping("/books")
 public class BookController {
     private final BookService bookService;
+    private final AuthorService authorService;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, AuthorService authorService) {
         this.bookService = bookService;
+        this.authorService = authorService;
     }
 
     @GetMapping
     @SuppressWarnings("unchecked")
     public String getBooksPage(@RequestParam(required = false) String error,
-                               @RequestParam(required = false) String filterName,
-                               @RequestParam(required = false) String filterRating,
+                               @RequestParam(required = false) String filterAuthorId,
                                Model model,
                                HttpSession session
     ) {
@@ -35,44 +34,46 @@ public class BookController {
 
         List<Book> books;
         List<String> lastViewed = (List<String>) session.getAttribute("lastViewed");
-        double averageRating = -1;
 
+        long authorId = -1L;
         try {
-            averageRating = Double.parseDouble(filterRating);
-        } catch (Exception e) {
+            authorId = Long.parseLong(filterAuthorId);
+        } catch(Exception e) {
             System.out.println(e.getMessage());
         }
 
-        if(filterName != null && averageRating != -1) {
-            books = bookService.searchBooks(filterName, averageRating);
+        if(authorId != -1) {
+            books = bookService.findBooksByAuthorId(authorId);
         } else {
             books = bookService.listAll();
         }
 
         model.addAttribute("books", books);
         model.addAttribute("lastViewedBooks", lastViewed);
+        model.addAttribute("authors", authorService.findAll());
+        model.addAttribute("filteredId", authorId);
         return "listBooks";
     }
 
-    @GetMapping("/book-form")
+    @GetMapping("/books/book-form")
     public String getAddBookPage(Model model) {
         return "book-form";
     }
 
-    @PostMapping("/add")
+    @PostMapping("/books/add")
     public String saveBook(@RequestParam String title,
                            @RequestParam String genre,
                            @RequestParam Double averageRating,
                            @RequestParam Long authorId
     ) {
         bookService.add(title, genre, averageRating, authorId);
-        return "redirect:/books";
+        return "redirect:/";
     }
 
-    @GetMapping("/book-form/{bookId}")
+    @GetMapping("/books/book-form/{bookId}")
     public String getEditBookForm(@PathVariable Long bookId, Model model) {
         if(bookId == null) {
-            return "redirect:/books?error=BookNotFound";
+            return "redirect:?error=BookNotFound";
         }
 
         Book book = bookService.findBook(bookId);
@@ -84,7 +85,7 @@ public class BookController {
         return "book-form";
     }
 
-    @PostMapping("/edit/{bookId}")
+    @PostMapping("/books/edit/{bookId}")
     public String editBook(@PathVariable Long bookId,
                            @RequestParam String title,
                            @RequestParam String genre,
@@ -92,12 +93,12 @@ public class BookController {
                            @RequestParam Long authorId
     ) {
         bookService.update(bookId, title, genre, averageRating, authorId);
-        return "redirect:/books";
+        return "redirect:/";
     }
 
-    @PostMapping("/delete/{bookId}")
+    @PostMapping("/books/delete/{bookId}")
     public String deleteBook(@PathVariable Long bookId) {
         bookService.delete(bookId);
-        return "redirect:/books";
+        return "redirect:/";
     }
 }

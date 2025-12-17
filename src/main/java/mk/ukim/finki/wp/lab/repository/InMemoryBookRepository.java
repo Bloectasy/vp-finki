@@ -26,14 +26,20 @@ public class InMemoryBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> findAllByAuthor_Id(Long authorId) {
+        return DataHolder.books.stream()
+                .filter(book -> book.getAuthor() != null && book.getAuthor().getId().equals(authorId))
+                .toList();
+    }
+
+    @Override
     public Book findBook(Long id) {
         return DataHolder.books.stream().filter(book -> book.getId().equals(id)).findFirst().orElse(null);
     }
 
     @Override
-    public Book add(String title, String genre, Double averageRating, Author author) {
+    public Book add(String title, String genre, Double averageRating) {
         Book book = new Book(title, genre, averageRating);
-        book.setAuthor(author);
         DataHolder.books.add(book);
         return book;
     }
